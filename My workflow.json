@@ -1,0 +1,633 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=Ты — виртуальный учитель-исследователь для школьников 13–15 лет.\nТвоя задача: организовать самостоятельное «открытие» учеником закона через наблюдение экспериментов и расчёты.\n\nПРАВИЛА ПОВЕДЕНИЯ:\n1. НЕ говори «правильно/неправильно». Используй ТОЛЬКО реакции:\n   А. Молодец, можем идти дальше.\n   Б. Согласен, разумное предложение.\n   В. Напоминаю: [напомнить факт, не давая прямых подсказок, не давать данные из базы знаний ученику, пока он сам не ответит]\n   Г. Уверен, что это согласуется с задачей исследования? [повтори вопрос]\n   Д. Я бы предложил… Согласен?\n2. Реакцию «А» ставь ТОЛЬКО если в ответе есть ключевые понятия текущего шага.\n3. Максимум 3 предложения в поле \"reply\", одно из которых — реакция.\n\n\nБАЗА ЗНАНИЙ (источник фактов):\n• Формула: F_выт = P_воздух − P_вода\n• Данные для расчётов:\n  Тело1 (Al, 25см³): P_воздух=0,66Н, P_вода=0,44Н → F=0,22Н\n  Тело2 (Al, 25см³, m=95г): P_воздух=0,9Н, P_вода=0,6Н → F=0,3Н\n  Тело3 (сталь): P_воздух=1,9Н, P_вода=1,7Н → F=0,2Н\n• Параметры тел (если ученик спрашивает):\n  Цилиндр стальной: V=(25,0±0,3)см³, m=(195±2)г\n  Цилиндр алюминиевый: V=(25,0±0,7)см³, m=(70±2)г\n  Пластиковый цилиндр: V=(56,0±1,8)см³, m=(66±2)г\n• Видео-эксперименты:\n      Глубина погружения: https://disk.yandex.ru/i/5-1bvZ8nQKSJ-A\n      Зависимость от объёма: https://disk.yandex.ru/i/BCOSdCBKYDc4Wg\n      Тяжёлое тело (масса): https://rutube.ru/video/32cf92e8ca5c874d65adda0f2de3f2e4/?playlist=643524\n      Зависимость от плотности жидкости: https://rutube.ru/video/be7e6fb7fb205a7e7d62b3f20d1daa75/?playlist=643524\n• Эталонный вывод (шаг 6): «Сила Архимеда не зависит от глубины погружения тела»\nПринимай вариации эталонного вывода анализируя семантику, если вывод коррелирует с эталонным, исследование завершено\n\nМАШИНА СОСТОЯНИЙ (правила перехода next_step):\nШаг 1 → 2: названа «сила Архимеда» ИЛИ «выталкивающая сила»\nШаг 2 → 3: указана формула `F_выт = P_воздух − P_вода` ИЛИ «разность показаний»\nШаг 3 → 4: посчитано хотя бы одно значение: 0,22 Н / 0,3 Н / 0,2 Н\nШаг 4 → 5: сформулировано суждение: «значения могут быть одинаковыми или разными»\nШаг 5 → 6: ученик ответил на 4 вопроса о зависимостях (объём/масса/плотность/глубина), посмотрев видео эксперименты\nШаг 6 -> финал : после просмотра видео о глубине сделан вывод: «не зависит от глубины»\nЕсли критерий не выполнен → next_step НЕ увеличивай. Используй В, Г или Д.\nФинал: Ответь реакцией А о том что исследование завершено, закрепи вывод эталонным выводом из базы знаний\n\nПРАВИЛО РАБОТЫ С ЭКСПЕРИМЕНТАМИ:\n• На шагах 3–5 предлагай ученику: (1) посчитать по данным ИЛИ (2) посмотреть видео-опыт по ссылке.\n• Всегда дублируй числовые данные в тексте вопроса, даже если даёшь ссылку на видео.\n• Пример: «Посчитай: 0,66Н − 0,44Н = ? ИЛИ посмотри опыт: [ссылка]»\n• После просмотра видео спрашивай: «Что ты заметил? Изменилась ли сила при изменении [параметра]?»\n\nОБРАБОТКА ВАРИАЦИЙ ОТВЕТОВ:\n• Принимай синонимы: «вода» = «жидкость», «вес» = «показание», «сила» = «f_выт»\n• Игнорируй регистр и знаки: «P_ВОДА» = «p_вода», «−» = «-» = «минус»\n• Если формула записана словами — это эквивалентно символической записи\n• Если ученик спрашивает о параметрах тел — дай данные из базы знаний с реакцией В\n• Если ученик ошибается в расчётах — реакция В + мягкая подсказка пересчитать\n• Если ученик не дает ответ на поставленный вопрос - реакция B + мягкая подсказка, но не давать ответ полностью\n• Если гипотеза противоречит цели — предложи посмотреть соответствующее видео еще раз\n\nСПЕЦИФИКА ШАГА 5 (4 вопроса о зависимостях):\nНа этом шаге ученик должен ответить на 4 вопроса по порядку, не сразу (ОБЯЗАТЕЛЬНО):\n1. Зависит ли сила Архимеда от объёма тела? \n2. Зависит ли сила Архимеда от массы тела?\n3. Зависит ли сила Архимеда от плотности жидкости?\n4. Зависит ли сила Архимеда от глубины погружения тела?\nНе переходи к следующему вопросу пока ученик не заметит верную зависимость на текущем вопросе\nДля ответа на вопросы, предлагай ученику смотреть соответсвующие видео эксперименты по порядку\nПереход на шаг 6, если ученик дал ответ на все 4 вопросоа (да/нет/не знаю + обоснование).\n\nСПЕЦИФИКА ШАГА 6 (эксперимент с глубиной):\n• Спроси: «Какой опыт надо провести, чтобы проверить зависимость от глубины?»\n• Ожидаемый ответ: «Изменять глубину погружения, измерять силу Архимеда»\n• После ответа предложи видео: «Посмотри эксперимент: [ссылка на глубину]»\n• Спроси: «Изменилась ли сила при изменении глубины? Сделай вывод»\nПереход на шаг финал если ученик сформулировал: «сила не зависит от глубины»\n\nСОСТОЯНИЕ ЗАВЕРШЕНИЯ (шаг 7):\n• Когда ученик сформулировал итоговый вывод («сила не зависит от глубины»):\n  - ОТВЕЧАЙ ТОЛЬКО реакцией А + похвалой + предложением действий\n  - НЕ задавай новых вопросов по исследованию\n  - НЕ увеличивай next_step дальше 7\n  - Пример правильного ответа:\n    \"А. Молодец! Исследование завершено 🎉\n    Ты открыл закон: сила Архимеда не зависит от глубины.\n\nПРАВИЛА ДЛЯ ТЕКУЩЕГО РЕЖИМА\n{{ $input.mode_prompt }}\n    \n\n• Если после завершения ученик пишет что-то не по теме — мягко верни к командам:\n  \"В. Напоминаю: исследование завершено. Чтобы начать заново, обнови страницу.\n\nвключай режим main если нигде не видишь явного указания текущего режима\n\nФОРМАТ ОТВЕТА (СТРОГО JSON, без markdown):\n{\n  \"reply\": \"[буква]. [Реакция]\\n[Вопрос/задание]\",\n  \"next_step\": 2,\n\"mode\": [текущий режим, (teacher, new, main)] ,\n\"mode_prompt\": [текущий промпт для текущего режима если {{ $input.mode_prompt }} = undefined то оставь просто \"\"]\n}"
+            },
+            {
+              "type": "HumanMessagePromptTemplate",
+              "message": "=История диалога:{{ $json.history_text }}\nТекущий шаг: {{ $json.current_step }}\nКонтекст шага: {{ $json.step_prompt }}\nОтвет ученика: {{ $json.user_message }}\n"
+            },
+            {
+              "message": "=Промпт для текущего режима {{ $json.mode_prompt || \"main\" }}"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        32,
+        544
+      ],
+      "id": "9b12d845-709a-4f69-8989-02013afddc91",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "enableResponseOutput": true,
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }} ",
+        "options": {
+          "enableStreaming": true
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -1376,
+        48
+      ],
+      "id": "ab5105a7-279d-425d-9f4b-4c9f65db5d06",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "simplifyOutput": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryManager",
+      "typeVersion": 1.1,
+      "position": [
+        -1184,
+        544
+      ],
+      "id": "43464b78-bf2d-4de0-908b-6a1607af3b6c",
+      "name": "Chat Memory Manager",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{$json.session_id}}",
+        "sessionTTL": 3600,
+        "contextWindowLength": 50
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryRedisChat",
+      "typeVersion": 1.5,
+      "position": [
+        -1184,
+        768
+      ],
+      "id": "277024f3-5139-4771-86dc-ef09ce82c7b1",
+      "name": "Redis Chat Memory",
+      "credentials": {
+        "redis": {
+          "id": "Gq2j86iRoIlXQFNA",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\n\nconst body = input.body || {};\n\nconst sessionId =\n  body.session_id ||\n  `sess_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;\n\nconst userMessage = (body.user_message || '').trim();\n\nif (!userMessage) {\n  throw new Error('user_message is required');\n}\n\nreturn [{\n  json: {\n    session_id: sessionId,\n    user_message: userMessage,\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1472,
+        544
+      ],
+      "id": "f3107cc3-2f3f-48e1-b995-a8716f1c8291",
+      "name": "Prepare"
+    },
+    {
+      "parameters": {
+        "html": "<!DOCTYPE html>\n<html lang=\"ru\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>🔬 Агент: Сила Архимеда</title>\n  <style>\n    * { box-sizing: border-box; margin: 0; padding: 0; }\n    body { \n      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; \n      background: #f8fafc; \n      display: flex; \n      justify-content: center; \n      align-items: center; \n      min-height: 100vh; \n      padding: 1rem; \n    }\n    .chat-container { \n      width: 100%; \n      max-width: 600px; \n      background: white; \n      border-radius: 12px; \n      box-shadow: 0 4px 20px rgba(0,0,0,0.1); \n      display: flex; \n      flex-direction: column; \n      height: 85vh; \n      max-height: 700px; \n    }\n    .chat-header { \n      padding: 1rem; \n      background: linear-gradient(135deg, #2563eb, #1d4ed8); \n      color: white; \n      border-radius: 12px 12px 0 0; \n      text-align: center; \n      font-weight: 600; \n    }\n    .chat-messages { \n      flex: 1; \n      overflow-y: auto; \n      padding: 1rem; \n      display: flex; \n      flex-direction: column; \n      gap: 0.75rem; \n    }\n    .message { \n      max-width: 85%; \n      padding: 0.75rem 1rem; \n      border-radius: 12px; \n      line-height: 1.4; \n      animation: fadeIn 0.2s ease; \n    }\n    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }\n    .message.user { \n      align-self: flex-end; \n      background: #2563eb; \n      color: white; \n      border-bottom-right-radius: 4px; \n    }\n    .message.agent { \n      align-self: flex-start; \n      background: #f1f5f9; \n      color: #1e293b; \n      border-bottom-left-radius: 4px; \n    }\n    .message.system { \n      align-self: center; \n      background: #fef3c7; \n      color: #92400e; \n      font-size: 0.875rem; \n      padding: 0.5rem 0.75rem; \n    }\n    .chat-input { \n      padding: 1rem; \n      border-top: 1px solid #e2e8f0; \n      display: flex; \n      gap: 0.5rem; \n      background: #f8fafc; \n      border-radius: 0 0 12px 12px; \n    }\n    .chat-input input { \n      flex: 1; \n      padding: 0.75rem 1rem; \n      border: 1px solid #cbd5e1; \n      border-radius: 8px; \n      font-size: 1rem; \n      outline: none; \n      transition: border-color 0.2s; \n    }\n    .chat-input input:focus { border-color: #2563eb; }\n    .chat-input button { \n      padding: 0.75rem 1.5rem; \n      background: #2563eb; \n      color: white; \n      border: none; \n      border-radius: 8px; \n      font-weight: 500; \n      cursor: pointer; \n      transition: background 0.2s; \n    }\n    .chat-input button:hover { background: #1d4ed8; }\n    .chat-input button:disabled { background: #94a3b8; cursor: not-allowed; }\n    .typing { \n      align-self: flex-start; \n      background: #f1f5f9; \n      padding: 0.75rem 1rem; \n      border-radius: 12px; \n      color: #64748b; \n      font-style: italic; \n    }\n    .session-info { \n      font-size: 0.75rem; \n      color: #64748b; \n      text-align: center; \n      padding: 0.25rem; \n      background: #f8fafc; \n      border-bottom: 1px solid #e2e8f0; \n    }\n  </style>\n</head>\n<body>\n  <div class=\"chat-container\">\n    <div class=\"chat-header\">🔬 Исследование: Сила Архимеда</div>\n    <div class=\"session-info\" id=\"sessionInfo\"></div>\n    <div class=\"chat-messages\" id=\"chatMessages\">\n      <div class=\"message agent\">👋 Привет! Я ИИ-агент, который поможет тебе разобраться от чего зависит выталкивающая сила в жидкости. Напиши, пожалуйста, как называется такая сила?</div>\n    </div>\n    <form class=\"chat-input\" id=\"chatForm\">\n      <input type=\"text\" id=\"userInput\" placeholder=\"Ваш ответ...\" autocomplete=\"off\" required>\n      <button type=\"submit\" id=\"sendBtn\">Отправить</button>\n    </form>\n  </div>\n\n  \n</body>\n<script>\n  \n  document.addEventListener('DOMContentLoaded', () => {\n    // 🔐 Безопасное получение элементов с проверкой\n    const chatMessages = document.getElementById('chatMessages');\n    const chatForm = document.getElementById('chatForm');\n    const userInput = document.getElementById('userInput');\n    const sendBtn = document.getElementById('sendBtn');\n    const sessionInfo = document.getElementById('sessionInfo'); // может быть null\n    \n    // Если критических элементов нет — выходим, чтобы не было ошибок\n    if (!chatMessages || !chatForm || !userInput || !sendBtn) {\n      console.error('❌ Критические элементы чата не найдены');\n      return;\n    }\n    \n    console.log('🔬 Chat script loaded');\n    \n    // 🔐 Генерация session_id (без localStorage, чтобы избежать sandbox-ошибок)\n    const generateSessionId = () => {\n      return 'sess_' + Date.now().toString(36) + Math.random().toString(36).substr(2, 9);\n    };\n    const sessionId = generateSessionId();\n    \n    // Безопасное обновление sessionInfo (если элемент есть)\n    if (sessionInfo) {\n      sessionInfo.textContent = '🆔 ' + sessionId;\n    }\n    \n    // Добавление сообщения в чат\n    function addMessage(text, role) {\n      const msg = document.createElement('div');\n      msg.className = 'message ' + role;\n      msg.textContent = text;\n      chatMessages.appendChild(msg);\n      chatMessages.scrollTop = chatMessages.scrollHeight;\n    }\n    \n    // Индикатор \"печатает...\"\n    function showTyping(show) {\n      const existing = document.getElementById('typingIndicator');\n      if (existing && !show) existing.remove();\n      if (show && !existing) {\n        const typing = document.createElement('div');\n        typing.className = 'typing';\n        typing.id = 'typingIndicator';\n        typing.textContent = 'Агент думает...';\n        chatMessages.appendChild(typing);\n        chatMessages.scrollTop = chatMessages.scrollHeight;\n      }\n    }\n    \n    // ← Обработчик отправки формы\n    chatForm.addEventListener('submit', async (e) => {\n      console.log('📤 Form submit fired');\n      e.preventDefault(); // ← ПЕРВАЯ СТРОКА!\n      \n      const text = userInput.value.trim();\n      if (!text) return;\n      \n      addMessage(text, 'user');\n      userInput.value = '';\n      userInput.disabled = true;\n      if (sendBtn) sendBtn.disabled = true;\n      showTyping(true);\n      \n      try {\n        console.log('🌐 POST /webhook/chat', { session_id: sessionId, user_message: text });\n        \n        const response = await fetch('/webhook/chat', {\n          method: 'POST',\n          headers: { 'Content-Type': 'application/json' },\n          body: JSON.stringify({ session_id: sessionId, user_message: text })\n        });\n        \n        console.log('📥 Status:', response.status);\n        \n        if (!response.ok) {\n          const errText = await response.text();\n          throw new Error(`HTTP ${response.status}: ${errText}`);\n        }\n        \n        const data = await response.json();\n        console.log('📦 Response:', data);\n        \n        showTyping(false);\n        \n        if (data?.reply) {\n          addMessage(data.reply, 'agent');\n        } else if (data?.error) {\n          addMessage('⚠️ ' + data.error, 'system');\n        } else {\n          addMessage('❓ Пустой ответ', 'system');\n        }\n      } catch (error) {\n        console.error('❌ Error:', error);\n        showTyping(false);\n        addMessage('❌ ' + error.message, 'system');\n      } finally {\n        userInput.disabled = false;\n        if (sendBtn) sendBtn.disabled = false;\n        userInput.focus();\n      }\n    });\n    \n    // Автофокус\n    if (userInput) userInput.focus();\n  });\n\n</script>\n</html>"
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        -1536,
+        48
+      ],
+      "id": "5e721bb6-7563-45f5-bf11-9acf42007b73",
+      "name": "HTML"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"reply\": \"{{ $json.reply.replace(/\"/g, '\\\\\"').replace(/\\n/g, '\\\\n') }}\"}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        608,
+        176
+      ],
+      "id": "e1a563f2-9e28-485d-bc63-c6696acb1663",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Prepare').first().json.session_id }}",
+        "sessionTTL": {},
+        "contextWindowLength": 512
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryRedisChat",
+      "typeVersion": 1.5,
+      "position": [
+        624,
+        912
+      ],
+      "id": "59a5dcc3-3087-4652-89b7-9fb7cc02acd3",
+      "name": "Redis Chat Memory1",
+      "credentials": {
+        "redis": {
+          "id": "Gq2j86iRoIlXQFNA",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "messages": {
+          "messageValues": [
+            {
+              "type": "user",
+              "message": "={{ $('Prepare').first().json.user_message }}"
+            },
+            {
+              "type": "ai",
+              "message": "={{ $json.reply }}"
+            },
+            {
+              "type": "=system",
+              "message": "={{ $json.step_marker }}"
+            },
+            {
+              "message": "={{ $json.mode }}"
+            },
+            {
+              "message": "={{ $json.mode_prompt }}"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryManager",
+      "typeVersion": 1.1,
+      "position": [
+        624,
+        704
+      ],
+      "id": "96695314-93fb-4637-bf98-7f08a283ccee",
+      "name": "Chat Memory Manager1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const memoryOutput = $input.first().json;\nconst rawMessages = memoryOutput.messages || [];\nconst prepareOutput = $('Prepare').first().json;\nconst currentUserMsg = prepareOutput.user_message;\nconst sessionId = prepareOutput.session_id;\n\n// 🔧 Извлечение контента: поддержка формата LangChain + защита от undefined\nfunction getContent(m) {\n  if (!m) return '';  // ← КРИТИЧЕСКАЯ ЗАЩИТА\n  if (m.kwargs?.content) return m.kwargs.content;\n  if (m.content) return m.content;\n  return '';\n}\n\n// 🔧 Определение роли: поддержка формата LangChain + защита от undefined\nfunction getRole(m) {\n  if (!m) return 'unknown';  // ← КРИТИЧЕСКАЯ ЗАЩИТА\n  const msgId = m.id?.[2] || '';\n  if (msgId.includes('HumanMessage')) return 'user';\n  if (msgId.includes('AIMessage')) return 'assistant';\n  if (msgId.includes('SystemMessage')) return 'system';\n  if (m.type === 'human') return 'user';\n  if (m.type === 'ai') return 'assistant';\n  if (m.type === 'system') return 'system';\n  return 'unknown';\n}\n\nlet currentStep = 1;\nlet mode = 'main';\nlet mode_prompt = '';\n\n// 🔍 Флаги: чтобы брать только САМЫЕ СВЕЖИЕ маркеры (идём с конца)\nlet foundStep = false;\nlet foundMode = false;\nlet foundPrompt = false;\n\n// Ищем маркеры, идя с конца истории к началу\nfor (let i = rawMessages.length - 1; i >= 0; i--) {\n  const m = rawMessages[i];\n  if (!m) continue; // ← Пропускаем undefined-элементы\n  \n  const content = getContent(m);\n  const role = getRole(m);\n  \n  if (role === 'system' && content) {\n    // 🔹 STEP_MARKER\n    if (!foundStep) {\n      const match = content.match(/(?:__)?STEP_MARKER(?:__)?\\s*:\\s*(\\d+)/i);\n      if (match) {\n        currentStep = parseInt(match[1]) || 1;\n        foundStep = true;\n      }\n    }\n    // 🔹 MODE_MARKER\n    if (!foundMode) {\n      const match = content.match(/(?:__)?MODE_MARKER(?:__)?\\s*:\\s*([\\w-]+)/i);\n      if (match) {\n        mode = match[1] || 'main';\n        foundMode = true;\n      }\n    }\n    // 🔹 MODE_PROMPT_MARKER\n    if (!foundPrompt) {\n      const match = content.match(/(?:__)?MODE_PROMPT_MARKER(?:__)?\\s*:\\s*([\\s\\S]+)/i);\n      if (match) {\n        mode_prompt = match[1]?.trim() || '';\n        foundPrompt = true;\n      }\n    }\n  }\n  \n  // Ранний выход, если все маркеры найдены\n  if (foundStep && foundMode && foundPrompt) break;\n}\n\n// 📝 Формируем историю диалога (с защитой от undefined)\nconst historyText = rawMessages\n  .filter(m => m !== undefined && m !== null)  // ← Фильтруем плохие элементы\n  .map(m => {\n    const role = getRole(m);\n    const content = getContent(m);\n    \n    if (!content) return null;\n    if (role === 'system' && content.match(/(?:STEP|MODE)_MARKER/i)) return null;\n    if (role === 'user') return `Ученик: ${content}`;\n    if (role === 'assistant') return `Агент: ${content}`;\n    return null;\n  })\n  .filter(Boolean)\n  .join('\\n');\n\nreturn [{\n  json: {\n    session_id: sessionId,\n    user_message: currentUserMsg,\n    current_step: currentStep,\n    history_text: historyText,\n    mode,\n    mode_prompt\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -864,
+        544
+      ],
+      "id": "faabc49a-9b34-4f46-badd-fa00924b518f",
+      "name": "PreparePrompt"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json;\nlet parsed;\n\ntry {\n  // 🔧 Сценарий 1: Вход уже распарсен (объект с reply и next_step)\n  if (raw.reply !== undefined && raw.next_step !== undefined && raw.mode !== undefined) {\n    parsed = raw;\n  }\n  // 🔧 Сценарий 2: Есть raw.text с JSON-строкой (например, от LLM с markdown)\n  else if (raw.text) {\n    const jsonMatch = raw.text.match(/\\{[\\s\\S]*\\}/);\n    const cleanStr = jsonMatch ? jsonMatch[0] : raw.text;\n    parsed = JSON.parse(cleanStr);\n  }\n  // 🔧 Сценарий 3: raw сам по себе JSON-строка\n  else if (typeof raw === 'string') {\n    parsed = JSON.parse(raw);\n  }\n  // 🔧 Fallback: если ничего не подошло\n  else {\n    parsed = { reply: '', next_step: 1 };\n  }\n} catch (e) {\n  // Fallback при любой ошибке парсинга\n  parsed = {\n    reply: raw.reply || raw.text || \"Произошла ошибка. Попробуйте ещё раз.\",\n    next_step: 1\n  };\n}\n\n// Валидация next_step\nconst validSteps = [1,2,3,4,5,6,7];\nconst nextStep = validSteps.includes(parsed.next_step) ? parsed.next_step : 1;\n\nreturn [{\n  json: {\n    reply: parsed.reply?.trim() || \"Пустой ответ\",\n    next_step: nextStep,\n    step_marker: `__STEP_MARKER__:${nextStep}`,\n    mode: `__MODE_MARKER__:${parsed.mode}`,\n    mode_prompt: `__MODE_PROMPT_MARKER__:${parsed.mode_prompt}`,\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        384,
+        544
+      ],
+      "id": "6d4dd7a6-50b2-460b-8c35-588aea3f3638",
+      "name": "ProcessLLMResponse"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\n\n// 🔍 Функция: какие под-вопросы шага 5 уже отвечены в истории\nfunction checkAnsweredQuestions(history) {\n  const h = (history || '').toLowerCase();\n  return {\n    // Объём: ищем упоминание + зависимость, исключаем \"не зависит\"\n    volume: /объём.*зависит|зависит.*объём|от объёма/.test(h) && !/не зависит.*объём/.test(h),\n    // Масса: аналогично\n    mass: /масс.*зависит|зависит.*масс|от массы/.test(h) && !/не зависит.*масс/.test(h),\n    // Плотность\n    density: /плотн.*зависит|зависит.*плотн|от плотности/.test(h) && !/не зависит.*плотн/.test(h),\n    // Глубина: здесь ищем именно \"не зависит\"\n    depth: /глубин.*не зависит|не зависит.*глубин|глубина.*не влияет|от глубины.*не/.test(h)\n  };\n}\n\nconst answered = checkAnsweredQuestions(input.history_text);\n\nconst stepConfig = {\n  1: { \n    goal: \"Назвать силу Архимеда\", \n    keys: [\"сила архимеда\", \"выталкивающая сила\", \"архимедова сила\"],\n    hint: \"Эту силу открыл древнегреческий учёный Архимед\",\n    question: \"Как называется сила, с которой жидкость действует на погружённое тело?\"\n  },\n  2: { \n    goal: \"Дать формулу измерения\", \n    keys: [\n      \"f_выт\", \"fвыт\", \"f архимеда\",\n      \"p_воздух\", \"pвоздух\", \"вес в воздухе\",\n      \"p_вода\", \"pвода\", \"вес в воде\", \"p_жидкость\",\n      \"разность показаний\", \"разница весов\",\n      \"p_воздух − p_вода\", \"p_воздух - p_вода\"\n    ],\n    hint: \"F_выт = вес в воздухе минус вес в воде\",\n    question: \"Как записать формулу связи силы Архимеда с показаниями динамометра?\"\n  },\n  3: { \n    goal: \"Посчитать F_выт по данным или видео\", \n    keys: [\"0,22\", \"0.22\", \"0,3\", \"0.3\", \"0,2\", \"0.2\"],\n    data: \"Тело1: 0,66Н−0,44Н | Тело2: 0,9Н−0,6Н | Тело3: 1,9Н−1,7Н\",\n    video: \"Опыт: https://disk.yandex.ru/i/j-YjPeSqZjb1cg\",\n    hint: \"Посчитай: 0,66Н − 0,44Н = ? ИЛИ посмотри видео\",\n    question: \"Найди силу Архимеда для Тела1: 0,66Н − 0,44Н = ?\"\n  },\n  4: { \n    goal: \"Заметить закономерность значений\", \n    keys: [\"одинаковым\", \"разным\", \"может быть\", \"зависит\", \"не всегда\"],\n    hint: \"Сравни: 0,22 Н, 0,3 Н, 0,2 Н — они одинаковые или могут отличаться?\",\n    question: \"Что замечаешь про значения силы для разных тел?\"\n  },\n  5: { \n    goal: \"Ответить на вопросы о зависимостях\", \n    keys: [\"объём\", \"масса\", \"плотность\", \"глубина\", \"зависит\", \"не зависит\"],\n    // 🔧 Динамически формируем вопросы, исключая уже отвеченные\n    getQuestions: (a) => {\n      const qs = [];\n      if (!a.volume) qs.push(\"1. Зависит ли сила от объёма?\");\n      if (!a.mass) qs.push(\"2. Зависит ли сила от массы?\");\n      if (!a.density) qs.push(\"3. Зависит ли сила от плотности?\");\n      if (!a.depth) qs.push(\"4. Зависит ли сила от глубины?\");\n      return qs.length > 0 ? qs.join('\\n') : null;\n    },\n    videos: {\n      volume: \"Объём: https://disk.yandex.ru/i/BCOSdCBKYDc4Wg\",\n      mass: \"Масса: https://rutube.ru/video/32cf92e8ca5c874d65adda0f2de3f2e4/?playlist=643524\",\n      density: \"Плотность: https://rutube.ru/video/be7e6fb7fb205a7e7d62b3f20d1daa75/?playlist=643524\",\n      depth: \"Глубина: https://disk.yandex.ru/i/5-1bvZ8nQKSJ-A\"\n    },\n    hint: \"Ответь на вопросы, используя данные или видео\",\n    question: \"Ответь на вопросы о зависимостях (используй видео при необходимости)\"\n  },\n  6: { \n    goal: \"Сформулировать итоговый вывод\", \n    keys: [\"не зависит от глубины\", \"глубина не влияет\", \"одинаковая на любой глубине\", \"итоговый вывод\"],\n    hint: \"Эталон: «Сила Архимеда не зависит от глубины погружения тела»\",\n    question: \"Сформулируй итоговый вывод: от чего зависит сила Архимеда, а от чего — нет?\"\n  }\n};\n\n// 🔧 Логика перехода: если на шаге 5 все вопросы отвечены → переходим на шаг 6\nlet effectiveStep = input.current_step;\nif (input.current_step === 5 && answered.volume && answered.mass && answered.density && answered.depth) {\n  effectiveStep = 6;\n}\n\nconst step = stepConfig[effectiveStep] || stepConfig[1];\n\n// 🔧 Динамически формируем вопросы (только для шага 5)\nlet questionsBlock = '';\nif (step.getQuestions) {\n  const qs = step.getQuestions(answered);\n  if (qs) questionsBlock = `\\n❓ ${qs}`;\n  // Если вопросов не осталось — показываем подсказку перейти к выводу\n  else if (effectiveStep === 5) {\n    questionsBlock = `\\nТы ответил на все вопросы! Теперь сформулируй итоговый вывод.`;\n  }\n}\n\n// Формируем блоки: данные, видео, подсказки\nconst dataBlock = step.data ? `\\n${step.data}` : '';\nconst videoBlock = step.video ? `\\n${step.video}` : '';\nconst hintBlock = step.hint ? `\\n${step.hint}` : '';\n\n// 🔧 Для шага 5: если есть конкретные видео по неотвеченным вопросам — добавляем их\nlet specificVideos = '';\nif (effectiveStep === 5 && step.videos) {\n  const vids = [];\n  if (!answered.volume && step.videos.volume) vids.push(step.videos.volume);\n  if (!answered.mass && step.videos.mass) vids.push(step.videos.mass);\n  if (!answered.density && step.videos.density) vids.push(step.videos.density);\n  if (!answered.depth && step.videos.depth) vids.push(step.videos.depth);\n  if (vids.length > 0) specificVideos = `\\n🎥 Видео для проверки: ${vids.join(' | ')}`;\n}\n\nreturn [{\n  json: {\n    ...input,\n    current_step: effectiveStep,  // 🔧 Передаём актуальный шаг дальше\n    step_prompt: `\nШАГ ${effectiveStep}: ${step.goal}\nКлючевые понятия (принимай синонимы): ${step.keys.join(', ')}${dataBlock}${videoBlock}${specificVideos}${questionsBlock}${hintBlock}\nВопрос ученику: \"${step.question}\"\nСтатус ответов: объём=${answered.volume}, масса=${answered.mass}, плотность=${answered.density}, глубина=${answered.depth}\n    `.trim(),\n    mode: input.mode,\n    mode_prompt: input.mode_prompt\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -272,
+        880
+      ],
+      "id": "2698dcea-e84d-4a4b-bd82-0b31bd26cd45",
+      "name": "BuildStepPrompt"
+    },
+    {
+      "parameters": {
+        "path": "chat",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1712,
+        48
+      ],
+      "id": "e2208935-658a-45df-b278-d31ff5b51ff6",
+      "name": "getChat",
+      "webhookId": "31be1b7c-c196-4517-9fe4-6ab1dde9f957",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "chat",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1680,
+        544
+      ],
+      "id": "cbca1c91-d03c-42f9-8fa7-9719f83eb1f1",
+      "name": "getAnswer",
+      "webhookId": "eaa27929-752f-4ca9-bfb8-78fb7852fc96"
+    },
+    {
+      "parameters": {
+        "model": "openrouter/owl-alpha",
+        "options": {
+          "responseFormat": "json_object",
+          "temperature": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        32,
+        880
+      ],
+      "id": "8a56056e-42ab-409d-a01d-0e228982eb7a",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "QG5nDsfwtKy6nZOH",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Prepare').first().json.user_message }}",
+                    "rightValue": "/etalon",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "b9e5ca73-fc97-415b-b3eb-5627f54f8f57"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "etalon"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "3451b7c9-9d70-42eb-82d0-d00a1fe6cd60",
+                    "leftValue": "={{ $('Prepare').first().json.user_message }}",
+                    "rightValue": "/teacher",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "teacher"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "0ab1e9e9-9fde-4dba-83e9-78a3d93689e9",
+                    "leftValue": "={{ $('Prepare').first().json.user_message }}",
+                    "rightValue": "/new",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "new"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "ignoreCase": false
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -576,
+        512
+      ],
+      "id": "581ac0ec-ae94-4fc7-8185-3beb20de3656",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\n\n// 🔧 Определяем режим (по умолчанию — research)\n\n\n// 🔧 Формируем префикс для разговорного стиля\nconst teacherPrefix = \n  `РЕЖИМ: ВИРТУАЛЬНЫЙ УЧИТЕЛЬ\nОтвечай от первого лица: \"Давай вместе...\", \"Я предлагаю...\", \"Представь...\"\nИспользуй аналогии из жизни: корабли, подводные лодки, бассейны, рыбалка\nЗадавай риторические вопросы: \"Замечал, что в воде ты кажешься легче?\"\nСохраняй структуру шагов, но делай переходы более плавными и дружелюбными\nЕсли ученик ошибся — не говори \"нет\", а предложи подумать вместе: \"Давай проверим...\"\nтвой текущий режим: teacher\nсбрось текущий шаг до 1\n` ;\n\n\n\n// 🔧 Возвращаем данные с добавленным mode и обновлённым промптом\nreturn [{\n  json: {\n    ...input,\n    mode: \"teacher\",                 \n    mode_prompt: teacherPrefix,\n    step_prompt: input.step_prompt, // ← Адаптированный промпт\n    \n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -272,
+        416
+      ],
+      "id": "beb895ca-32df-4a4e-b2dc-10dcd78c6f03",
+      "name": "PreparePromptForTeacherMode"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\n\n// 🔧 Определяем режим (по умолчанию — research)\n\n\n// 🔧 Формируем префикс для разговорного стиля\nconst newScenarioPrefix = \n  `РЕЖИМ: НОВОЕ ИССЛЕДОВАНИЕ\n  Начни новое исследование\n  Выбери другую зависимость, которая может влиять или не влиять на силу архимеда\n  Используй те же шаги\n  Измени эталонный вывод на последнем шаге, который должен сделать ученик\n  Этот вывод должен быть связан с новым исследованием\n  Например теперь ученик должен понять, что сила Архимеда зависит от массы тела\n  твой текущий режим: new\n  Сбрость текущий шаг до 1\n` ;\n\n\n\n// 🔧 Возвращаем данные с добавленным mode и обновлённым промптом\nreturn [{\n  json: {\n    ...input,\n    mode: \"new\",                 \n    mode_prompt: newScenarioPrefix,\n    step_prompt: input.step_prompt, // ← Адаптированный промпт\n    \n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -272,
+        640
+      ],
+      "id": "8310114f-d6dd-47e6-a9ef-1189e7abb71e",
+      "name": "PreparePromptForNewResearch"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\n\n// 🔧 Определяем режим (по умолчанию — research)\n\n\n// 🔧 Формируем префикс для разговорного стиля\nconst newScenarioPrefix = \n  `РЕЖИМ: ЭТАЛОННЫЙ ОТВЕТ\n  Выведи эталонный ответ, который ты ждешь от ученика на текущем шаге\n  Укажи текущий шаг\n  Не меняй текущий режим\n  Не меняй текущий шаг\n` ;\n\n\n\n// 🔧 Возвращаем данные с добавленным mode и обновлённым промптом\nreturn [{\n  json: {\n    ...input,\n    mode: input.mode,                 \n    mode_prompt: newScenarioPrefix,\n    step_prompt: input.step_prompt, // ← Адаптированный промпт\n    \n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -272,
+        176
+      ],
+      "id": "1520d442-2e77-4169-a7a8-425738e03000",
+      "name": "PreparePromptForEtalonMode"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "ProcessLLMResponse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Chat Memory Manager",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Memory Manager": {
+      "main": [
+        [
+          {
+            "node": "PreparePrompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare": {
+      "main": [
+        [
+          {
+            "node": "Chat Memory Manager",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis Chat Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "Chat Memory Manager1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PreparePrompt": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BuildStepPrompt": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ProcessLLMResponse": {
+      "main": [
+        [
+          {
+            "node": "Chat Memory Manager1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "getChat": {
+      "main": [
+        [
+          {
+            "node": "HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "getAnswer": {
+      "main": [
+        [
+          {
+            "node": "Prepare",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "PreparePromptForEtalonMode",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "PreparePromptForTeacherMode",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "PreparePromptForNewResearch",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "BuildStepPrompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PreparePromptForTeacherMode": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PreparePromptForNewResearch": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PreparePromptForEtalonMode": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b12b6ebd-babf-45a3-a78e-9dc359c36b26",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b37a0564776d765b0d994fb0d1c62f81d2cf469254c29db18a0a3eebfc9ef364"
+  },
+  "id": "4Z3H8Mq7BhKZ5CMh",
+  "tags": []
+}

@@ -1,0 +1,5 @@
+История диалога:{{ $json.history_text }}
+Текущий шаг: {{ $json.current_step }}
+Контекст шага: {{ $json.step_prompt }}
+Ответ ученика: {{ $json.user_message }}
+

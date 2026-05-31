@@ -1,0 +1,60 @@
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      - GENERIC_TIMEZONE=Europe/Moscow
+      - TZ=Europe/Moscow
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+      - N8N_USER_MANAGEMENT_DISABLED=true
+      - N8N_SECURE_COOKIE=False
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
+      - N8N_DEFAULT_BINARY_DATA_MODE=filesystem
+      # Для подключения к локальной Ollama из контейнера:
+      - OLLAMA_HOST=http://host.docker.internal:11434
+    volumes:
+      - agent_n8n_data:/home/node/.n8n
+    networks:
+      - ai_net
+    #  КРИТИЧНО: Позволяет контейнеру обращаться к хосту по имени host.docker.internal
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:5678/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  redis:
+    image: redis:7-alpine
+    container_name: n8n_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      - agent_redis_data:/data
+    networks:
+      - ai_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  agent_n8n_data:
+    driver: local
+  agent_redis_data:
+    driver: local
+
+networks:
+  ai_net:
+    driver: bridge
+    name: ai_net
